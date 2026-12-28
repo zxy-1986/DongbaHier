@@ -450,7 +450,7 @@ class TransformerConfig:
     weight_decay: float = 1e-5
     grad_clip: float = 1.0
     use_direction: bool = True
-    save_dir: str = "/home/zhengxiaoying/DBManuscripts/DongbaHRO/checkpoints"
+    save_dir: str = "./checkpoints"
 
 def train_transformer(cfg: TransformerConfig):
     device = torch.device(cfg.device if torch.cuda.is_available() else 'cpu')
@@ -564,7 +564,7 @@ def train_transformer(cfg: TransformerConfig):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description='Train Transformer Baseline ')
     ap.add_argument('--data_dir', type=str,
-                   default='/home/zhengxiaoying/DBManuscripts/DongbaHRO')
+                   default='data/dongba_data_splits_by_page')
     ap.add_argument('--mode', type=str, choices=['sentence', 'character'], 
                    default='character',
                    help='Prediction granularity: sentence or character level')
@@ -581,7 +581,7 @@ if __name__ == '__main__':
     ap.add_argument('--use_direction', action='store_true',
                    help='Use PCA direction features')
     ap.add_argument('--save_dir', type=str,
-                   default='/home/zhengxiaoying/DBManuscripts/DongbaHRO/checkpoints')
+                   default='./checkpoints')
     
     args = ap.parse_args()
     cfg = TransformerConfig(**vars(args))

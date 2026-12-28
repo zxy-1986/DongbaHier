@@ -343,7 +343,7 @@ class SharedBackbone(nn.Module):
 class JointModelV4Ablation(nn.Module):
     """支持消融实验的模型"""
     def __init__(self, hidden_dim=256, num_heads=4, dropout=0.1,
-                 use_sent_self_attn=True, use_char_self_attn=True,
+                 use_sent_self_attn=True, use_char_self_attn=False,
                  use_mask=True, fusion_type='concat'):
         super().__init__()
         self.hidden_dim = hidden_dim
@@ -586,16 +586,16 @@ def evaluate(model: nn.Module, loader: DataLoader, device: torch.device) -> Dict
 @dataclass
 class TrainConfig:
     data_dir: str
-    device: str = 'cuda'
+    device: str = 'cuda' if torch.cuda.is_available() else 'cpu'
     hidden_dim: int = 256
     num_heads: int = 4
     dropout: float = 0.1
     epochs: int = 60
-    stage1_epochs: int = 8
+    stage1_epochs: int = 0
     loss_type: str = 'ranknet'
     lambda_max: float = 0.7
     lambda_warmup: int = 6
-    lambda_schedule: str = 'linear'
+    lambda_schedule: str = 'fixed'
     lr: float = 1e-3
     weight_decay: float = 1e-5
     grad_clip: float = 1.0
@@ -606,10 +606,10 @@ class TrainConfig:
     
     # 消融选项
     no_sent_self_attn: bool = False
-    no_char_self_attn: bool = False
+    no_char_self_attn: bool = True
     no_mask: bool = False
     fusion_type: str = 'concat'
-    exp_name: str = 'baseline'
+    exp_name: str = 'C_joint_fixed'
     seed: int = 42
 
 def dynamic_lambda_linear(epoch, base_epoch, lambda_max, warmup):
@@ -676,7 +676,7 @@ def train(cfg: TrainConfig):
 
     save_dir = Path(cfg.save_dir) / f"ablation_{cfg.exp_name}_seed{cfg.seed}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
     save_dir.mkdir(parents=True, exist_ok=True)
-    best_tau = -1.0
+    best_tau = float('-inf')
 
     # Stage I
     if cfg.stage1_epochs > 0:
@@ -771,7 +771,7 @@ def train(cfg: TrainConfig):
 
     # Final Test
     print("\n===== Final Test =====")
-    ckpt = torch.load(save_dir / 'best_model.pth', map_location=device)
+    ckpt = torch.load(save_dir / 'best_model.pth', map_location=device, weights_only=True)
     model.load_state_dict(ckpt['model_state_dict'])
     test = evaluate(model, test_loader, device)
     print("[Test Set]", json.dumps(test, ensure_ascii=False, indent=2))
@@ -793,13 +793,13 @@ def train(cfg: TrainConfig):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--data_dir', type=str,
-                   default='./dongba_data_splits_by_page')
-    ap.add_argument('--device', type=str, default='cuda')
+                   default='data/dongba_data_splits_by_page' if Path('data/dongba_data_splits_by_page').exists() else './dongba_data_splits_by_page')
+    ap.add_argument('--device', type=str, default=TrainConfig.device)
     ap.add_argument('--hidden_dim', type=int, default=256)
     ap.add_argument('--num_heads', type=int, default=4)
     ap.add_argument('--dropout', type=float, default=0.1)
     ap.add_argument('--epochs', type=int, default=60)
-    ap.add_argument('--stage1_epochs', type=int, default=8)
+    ap.add_argument('--stage1_epochs', type=int, default=TrainConfig.stage1_epochs)
     ap.add_argument('--loss_type', type=str, 
                    choices=['ranknet', 'hinge', 'listmle'], 
                    default='ranknet')
@@ -807,7 +807,7 @@ if __name__ == '__main__':
     ap.add_argument('--lambda_warmup', type=int, default=6)
     ap.add_argument('--lambda_schedule', type=str, 
                    choices=['linear', 'cosine', 'fixed'], 
-                   default='linear')
+                   default=TrainConfig.lambda_schedule)
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--weight_decay', type=float, default=1e-5)
     ap.add_argument('--grad_clip', type=float, default=1.0)
@@ -828,11 +828,18 @@ if __name__ == '__main__':
                    choices=['concat', 'add', 'self_only', 'cross_only'],
                    default='concat',
                    help='特征融合方式')
-    ap.add_argument('--exp_name', type=str, default='baseline',
+    ap.add_argument('--exp_name', type=str, default=TrainConfig.exp_name,
                    help='实验名称')
     ap.add_argument('--seed', type=int, default=42,
                    help='随机种子，用于多次重复实验')
     
+    ap.add_argument('--no_direction', dest='use_direction', action='store_false')
+    ap.add_argument('--use_char_self_attn', dest='no_char_self_attn', action='store_false')
+    ap.set_defaults(use_direction=True, no_char_self_attn=True)
+    ap.add_argument('--show', action='store_true')
     args = ap.parse_args()
+    if vars(args).pop('show'):
+        print(json.dumps(vars(args), indent=2))
+        raise SystemExit
     cfg = TrainConfig(**vars(args))
     train(cfg)

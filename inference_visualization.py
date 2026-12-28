@@ -25,7 +25,7 @@ import matplotlib.patches as patches
 import matplotlib.patheffects as path_effects
 from tqdm import tqdm
 
-CHECKPOINT_BASE = "/home/zhengxiaoying/DBManuscripts/DongbaHRO/checkpoints"
+CHECKPOINT_BASE = "./checkpoints"
 
 BEST_MODELS = {
     "Ours": {
@@ -73,9 +73,9 @@ BEST_MODELS = {
 }
 
 # 默认数据路径
-DEFAULT_DATA_DIR = "/home/zhengxiaoying/DBManuscripts/DongbaHRO"
-DEFAULT_IMAGE_DIR = "/home/zhengxiaoying/test"
-DEFAULT_OUTPUT_DIR = "/home/zhengxiaoying/DBManuscripts/DongbaHRO/visualizations/comparison"
+DEFAULT_DATA_DIR = "data/dongba_data_splits_by_page"
+DEFAULT_IMAGE_DIR = "data/images"
+DEFAULT_OUTPUT_DIR = "./visualizations/comparison"
 
 
 # ============================== 指标计算 ==============================

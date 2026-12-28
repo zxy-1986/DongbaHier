@@ -459,7 +459,7 @@ class TrainConfig:
     weight_decay: float = 1e-5
     grad_clip: float = 1.0
     use_direction: bool = True
-    save_dir: str = "/home/zhengxiaoying/DBManuscripts/DongbaHRO/checkpoints"
+    save_dir: str = "./checkpoints"
 
 
 def train(cfg: TrainConfig):
@@ -549,7 +549,7 @@ def train(cfg: TrainConfig):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--data_dir', type=str,
-                        default='/home/zhengxiaoying/DBManuscripts/DongbaHRO')
+                        default='data/dongba_data_splits_by_page')
     parser.add_argument('--device', type=str, default='cuda')
     parser.add_argument('--hidden_dim', type=int, default=256)
     parser.add_argument('--dropout', type=float, default=0.1)
@@ -560,7 +560,7 @@ def main():
     parser.add_argument('--use_direction', action='store_true',
                         help='使用PCA方向特征')
     parser.add_argument('--save_dir', type=str,
-                        default='/home/zhengxiaoying/DBManuscripts/DongbaHRO/checkpoints')
+                        default='./checkpoints')
     
     args = parser.parse_args()
     cfg = TrainConfig(**vars(args))

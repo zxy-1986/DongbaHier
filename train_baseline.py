@@ -497,7 +497,7 @@ def main():
                     choices=['right_to_left', 'left_to_right', 'top_to_bottom'])
 
     # 数据/设备
-    ap.add_argument('--data_dir', type=str, default='/home/zhengxiaoying/DBManuscripts/DongbaHRO')
+    ap.add_argument('--data_dir', type=str, default='data/dongba_data_splits_by_page')
     ap.add_argument('--device', type=str, default='cuda')
 
     # 结构/训练
@@ -513,7 +513,7 @@ def main():
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--weight_decay', type=float, default=1e-5)
     ap.add_argument('--grad_clip', type=float, default=1.0)
-    ap.add_argument('--save_dir', type=str, default='/home/zhengxiaoying/DBManuscripts/DongbaHRO/checkpoints')
+    ap.add_argument('--save_dir', type=str, default='./checkpoints')
 
     args = ap.parse_args()
     cfg = TrainConfig(**vars(args))

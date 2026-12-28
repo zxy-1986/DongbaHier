@@ -394,7 +394,7 @@ class TrainConfig:
     weight_decay: float = 1e-5
     grad_clip: float = 1.0
     use_direction: bool = True
-    save_dir: str = "/home/zhengxiaoying/DBManuscripts/reading_order_project/checkpoints"
+    save_dir: str = "./checkpoints"
     lambda_char: float = 0.5  # 字符级loss权重
     temperature: float = 1.0
 
@@ -484,7 +484,7 @@ def train(cfg: TrainConfig):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--data_dir', type=str,
-                   default='/home/zhengxiaoying/DBManuscripts/DongbaHRO')
+                   default='data/dongba_data_splits_by_page')
     ap.add_argument('--device', type=str, default='cuda')
     ap.add_argument('--hidden_dim', type=int, default=256)
     ap.add_argument('--dropout', type=float, default=0.1)
@@ -494,7 +494,7 @@ if __name__ == '__main__':
     ap.add_argument('--grad_clip', type=float, default=1.0)
     ap.add_argument('--use_direction', action='store_true')
     ap.add_argument('--save_dir', type=str,
-                   default='/home/zhengxiaoying/DBManuscripts/DongbaHRO/checkpoints')
+                   default='./checkpoints')
     ap.add_argument('--lambda_char', type=float, default=0.5)
     ap.add_argument('--temperature', type=float, default=1.0)
     
